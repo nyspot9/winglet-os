@@ -7,8 +7,9 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "prebuild": "node scripts/prepare-pdf-assets.mjs",
-    "predev": "node scripts/prepare-pdf-assets.mjs"
+    "prebuild": "node scripts/prepare-pdf-assets.mjs && npm run test:pdf-server",
+    "predev": "node scripts/prepare-pdf-assets.mjs",
+    "test:pdf-server": "node scripts/test-server-pdf-parser.mjs"
   },
   "dependencies": {
     "next": "^16.0.0",
