@@ -133,10 +133,38 @@
 }
 button.pageChip { min-height: 28px; cursor: pointer; }
 button.pageChip:hover, button.pageChip[aria-current="page"] { border-color: #146b9d; background: #146b9d; color: #fff; }
-.chapters { margin-top: 16px; font-size: 13px; }
-.chapters details { padding: 8px 0 0 10px; }
-.chapters summary { cursor: pointer; padding: 4px 0; }
-.chapters h4 { margin: 12px 0 0; }
+.indexSwitch { display: flex; gap: 6px; margin-bottom: 12px; }
+.indexSwitch button {
+  padding: 7px 10px;
+  border: 1px solid #d8e4ed;
+  border-radius: 6px;
+  background: #fff;
+  color: #174f70;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.indexSwitch button[aria-pressed="true"] { border-color: #146b9d; background: #146b9d; color: #fff; }
+.chapterList { font-size: 13px; }
+.chapterLink, .chapter summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  border-bottom: 1px solid #e7edf1;
+  background: transparent;
+  color: #174f70;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.chapterLink:hover, .chapterLink[aria-current="page"] { background: #e1edf5; }
+.chapter summary > span:first-child::before { content: "▸"; display: inline-block; margin-right: 6px; }
+.chapter[open] summary > span:first-child::before { content: "▾"; }
+.chapter h4 { margin: 12px 0 0; }
 .training[data-reading="true"] { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; }
 .training[data-reading="true"] .readingArea {
   min-height: 0;

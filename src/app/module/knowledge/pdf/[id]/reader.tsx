@@ -68,7 +68,9 @@ export default function Reader({ id, title, chapters, initialPage, notionUrl }: 
         )}
         <aside className={styles.contents} aria-labelledby="training-contents">
           <h2 id="training-contents">목차</h2>
-          {chapters.map((chapter) => (
+          {chapters.map((chapter) => chapter.groups.length === 0 ? (
+            <div key={`${chapter.title}-${chapter.page}`}>{pageLink(chapter.page, chapter.title)}</div>
+          ) : (
             <details key={`${chapter.title}-${chapter.page}`} open={chapter.page === 1 || undefined}>
               <summary>{chapter.title}<span>{chapter.page}쪽</span></summary>
               {pageLink(chapter.page, "이 장의 첫 페이지")}
