@@ -131,31 +131,31 @@
 }
 
 .contents h2,
-.contents h3 {
+.chapterContents h3 {
   margin: 0 0 8px;
   font-size: .9rem;
 }
 
-.contents h3 {
+.chapterContents h3 {
   margin-top: 14px;
 }
 
-.contents details {
+.chapterContents details {
   padding: 8px 0;
   border-bottom: 1px solid #dce5ec;
 }
 
-.contents summary {
+.chapterContents summary {
   cursor: pointer;
   padding: 5px 0;
   font-weight: 600;
 }
 
-.contents summary span {
+.chapterContents summary span {
   float: right;
 }
 
-.contents button {
+.chapterContents button {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -170,12 +170,12 @@
   color: #174f70;
 }
 
-.contents button span:last-child {
+.chapterContents button span:last-child {
   flex-shrink: 0;
 }
 
-.contents button:hover,
-.contents button[aria-current="page"] {
+.chapterContents button:hover,
+.chapterContents button[aria-current="page"] {
   background: #e4eef6;
 }
 

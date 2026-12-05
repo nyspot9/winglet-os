@@ -5,11 +5,7 @@ import { useState } from "react";
 import PdfDocument from "./pdf-document";
 import styles from "./reader.module.css";
 
-type Chapter = {
-  title: string;
-  page: number;
-  groups: { title: string; items: [number, string][] }[];
-};
+import ChapterContents, { type Chapter } from "../../chapter-contents";
 
 type Props = {
   id: string;
@@ -31,13 +27,6 @@ export default function Reader({ id, title, chapters, initialPage, notionUrl }: 
   }
   const url = `/api/training/${encodeURIComponent(id)}/pdf#page=${page ?? 1}`;
 
-  function pageLink(number: number, label: string) {
-    return (
-      <button type="button" onClick={() => showPage(number)} aria-current={page === number ? "page" : undefined}>
-        <span>{label}</span><span>{number}쪽</span>
-      </button>
-    );
-  }
 
   return (
     <main className={styles.desk}>
@@ -68,22 +57,7 @@ export default function Reader({ id, title, chapters, initialPage, notionUrl }: 
         )}
         <aside className={styles.contents} aria-labelledby="training-contents">
           <h2 id="training-contents">목차</h2>
-          {chapters.map((chapter) => chapter.groups.length === 0 ? (
-            <div key={`${chapter.title}-${chapter.page}`}>{pageLink(chapter.page, chapter.title)}</div>
-          ) : (
-            <details key={`${chapter.title}-${chapter.page}`} open={chapter.page === 1 || undefined}>
-              <summary>{chapter.title}<span>{chapter.page}쪽</span></summary>
-              {pageLink(chapter.page, "이 장의 첫 페이지")}
-              {chapter.groups.map((group) => (
-                <section key={group.title}>
-                  <h3>{group.title}</h3>
-                  {group.items.map(([number, label]) => (
-                    <div key={`${number}-${label}`}>{pageLink(number, label)}</div>
-                  ))}
-                </section>
-              ))}
-            </details>
-          ))}
+          <ChapterContents chapters={chapters} page={page} onPage={showPage} />
         </aside>
       </div>
     </main>
