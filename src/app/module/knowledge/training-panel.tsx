@@ -5,11 +5,7 @@ import type { KnowledgeBlock } from "@/lib/knowledge/blocks";
 import PdfDocument from "./pdf/[id]/pdf-document";
 import s from "./knowledge.module.css";
 
-type Chapter = {
-  title: string;
-  page: number;
-  groups: { title: string; items: [number, string][] }[];
-};
+import ChapterContents, { type Chapter } from "./chapter-contents";
 
 export type TrainingPdf = { id: string; toc: Chapter[]; pageCount: number | null };
 
@@ -119,26 +115,10 @@ export default function TrainingPanel({ title, notionUrl, pdf, article, loading,
               <button type="button" aria-pressed={showTopics} onClick={() => setShowTopics(true)}>주제별 페이지</button>
             </div>
           ) : <h3>{chapters.length ? "목차" : topics.length ? "주제별 페이지" : "목차"}</h3>}
-          {chapters.length > 0 && <div className={s.chapterList} hidden={showTopics && topics.length > 0}>
-            {chapters.map(chapter => chapter.groups.length === 0 ? (
-              <button key={chapter.title + chapter.page} type="button" className={s.chapterLink}
-                aria-current={reading && page === chapter.page ? "page" : undefined}
-                onClick={() => open(chapter.page)}>
-                <span>{chapter.title}</span><span>{chapter.page}쪽</span>
-              </button>
-            ) : (
-              <details className={s.chapter} key={chapter.title + chapter.page}>
-                <summary><span>{chapter.title}</span><span>{chapter.page}쪽</span></summary>
-                <div className={s.topic}><span>장 시작</span>{pageChip(chapter.page)}</div>
-                {chapter.groups.map(group => <section key={group.title}>
-                  <h4>{group.title}</h4>
-                  {group.items.map(([number, label]) => <div className={s.topic} key={number + label}>
-                    <span>{label}</span>{pageChip(number)}
-                  </div>)}
-                </section>)}
-              </details>
-            ))}
-          </div>}
+          {chapters.length > 0 && (
+            <ChapterContents chapters={chapters} page={reading ? page : null} onPage={open}
+              hidden={showTopics && topics.length > 0}/>
+          )}
           <div hidden={chapters.length > 0 && !showTopics}>
             {topics.map(topic => <div className={s.topic} key={topic.title}>
               <span>{topic.title}</span>
