@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import PdfDocument from "./pdf-document";
+import AiPageIndex from "./ai-page-index";
 import styles from "./reader.module.css";
 
 import ChapterContents, { type Chapter } from "../../chapter-contents";
@@ -19,6 +20,7 @@ export default function Reader({ id, title, chapters, initialPage, notionUrl }: 
   const [open, setOpen] = useState(initialPage !== null);
   const [page, setPage] = useState(initialPage ?? 1);
   const [loaded, setLoaded] = useState(initialPage !== null);
+  const [indexOpen, setIndexOpen] = useState(false);
 
   function showPage(number: number) {
     setPage(number);
@@ -39,6 +41,7 @@ export default function Reader({ id, title, chapters, initialPage, notionUrl }: 
         <details className={styles.menu}>
           <summary aria-label="문서 옵션">⋯</summary>
           <div>
+            <button type="button" onClick={() => setIndexOpen(value => !value)}>{indexOpen ? "AI 본문 색인 닫기" : "AI 본문 색인"}</button>
             <a href={url} target="_blank" rel="noreferrer">PDF 새 탭에서 열기</a>
             {notionUrl && <a href={notionUrl} target="_blank" rel="noreferrer">Notion에서 열기</a>}
           </div>
@@ -57,6 +60,7 @@ export default function Reader({ id, title, chapters, initialPage, notionUrl }: 
         )}
         <aside className={styles.contents} aria-labelledby="training-contents">
           <h2 id="training-contents">목차</h2>
+          <div hidden={!indexOpen}><AiPageIndex id={id} /></div>
           <ChapterContents chapters={chapters} page={page} onPage={showPage} />
         </aside>
       </div>
