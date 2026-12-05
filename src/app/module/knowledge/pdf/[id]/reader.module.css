@@ -69,9 +69,57 @@
 }
 
 .viewer {
-  width: 100%;
-  height: 100%;
-  border: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: #30353a;
+}
+
+.viewer[hidden] {
+  display: none;
+}
+
+.pdfViewport {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+.pdfScroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.pdfToolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  color: #fff;
+}
+
+.pdfToolbar button,
+.pdfToolbar a {
+  padding: 4px 8px;
+  border: 1px solid #6f7981;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.pdfToolbar button:disabled {
+  opacity: .45;
+}
+
+.pdfStatus {
+  margin: 0;
+  padding: 10px 12px;
+  color: #fff;
 }
 
 .contents {
