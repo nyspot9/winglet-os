@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/knowledge/sync",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/knowledge/discover",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/training/index-jobs",
+      "schedule": "0 14 * * *"
+    }
+  ]
+}
