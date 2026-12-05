@@ -62,6 +62,7 @@ export default function TrainingPanel({ title, notionUrl, pdf, article, loading,
   const [page, setPage] = useState(1);
   const [mounted, setMounted] = useState(false);
   const [reading, setReading] = useState(false);
+  const [showTopics, setShowTopics] = useState(false);
   const total = pdf?.pageCount ?? count;
   const pdfUrl = pdf ? "/api/training/" + encodeURIComponent(pdf.id) + "/pdf" : null;
 
@@ -111,25 +112,39 @@ export default function TrainingPanel({ title, notionUrl, pdf, article, loading,
           <PdfDocument title={title} source={pdfUrl + "?mode=stream"} original={pdfUrl + "#page=" + page}
             page={page} open={reading} onPageChange={setPage}/>
         </div>}
-        <aside className={s.index} aria-label="주제별 페이지">
-          <h3>{topics.length ? "주제별 페이지" : "목차"}</h3>
-          {topics.map(topic => <div className={s.topic} key={topic.title}>
-            <span>{topic.title}</span>
-            <div className={s.pageChips}>{topic.pages.map(pageChip)}</div>
-          </div>)}
-          {chapters.length > 0 && <details className={s.chapters} open={topics.length === 0 || undefined}>
-            <summary>장별 목차</summary>
-            {chapters.map(chapter => <details key={chapter.title + chapter.page}>
-              <summary>{chapter.title} · {chapter.page}쪽</summary>
-              <div className={s.topic}><span>장 시작</span>{pageChip(chapter.page)}</div>
-              {chapter.groups.map(group => <section key={group.title}>
-                <h4>{group.title}</h4>
-                {group.items.map(([number, label]) => <div className={s.topic} key={number + label}>
-                  <span>{label}</span>{pageChip(number)}
-                </div>)}
-              </section>)}
-            </details>)}
-          </details>}
+        <aside className={s.index} aria-label="문서 탐색">
+          {chapters.length > 0 && topics.length > 0 ? (
+            <div className={s.indexSwitch} role="group" aria-label="문서 탐색 방식">
+              <button type="button" aria-pressed={!showTopics} onClick={() => setShowTopics(false)}>목차</button>
+              <button type="button" aria-pressed={showTopics} onClick={() => setShowTopics(true)}>주제별 페이지</button>
+            </div>
+          ) : <h3>{chapters.length ? "목차" : topics.length ? "주제별 페이지" : "목차"}</h3>}
+          {chapters.length > 0 && <div className={s.chapterList} hidden={showTopics && topics.length > 0}>
+            {chapters.map(chapter => chapter.groups.length === 0 ? (
+              <button key={chapter.title + chapter.page} type="button" className={s.chapterLink}
+                aria-current={reading && page === chapter.page ? "page" : undefined}
+                onClick={() => open(chapter.page)}>
+                <span>{chapter.title}</span><span>{chapter.page}쪽</span>
+              </button>
+            ) : (
+              <details className={s.chapter} key={chapter.title + chapter.page}>
+                <summary><span>{chapter.title}</span><span>{chapter.page}쪽</span></summary>
+                <div className={s.topic}><span>장 시작</span>{pageChip(chapter.page)}</div>
+                {chapter.groups.map(group => <section key={group.title}>
+                  <h4>{group.title}</h4>
+                  {group.items.map(([number, label]) => <div className={s.topic} key={number + label}>
+                    <span>{label}</span>{pageChip(number)}
+                  </div>)}
+                </section>)}
+              </details>
+            ))}
+          </div>}
+          <div hidden={chapters.length > 0 && !showTopics}>
+            {topics.map(topic => <div className={s.topic} key={topic.title}>
+              <span>{topic.title}</span>
+              <div className={s.pageChips}>{topic.pages.map(pageChip)}</div>
+            </div>)}
+          </div>
           {!hasIndex && <p role="status">{loading ? "목차 불러오는 중…" : article?.error || article?.message || "표시할 목차가 없습니다."}</p>}
         </aside>
       </div>
