@@ -1,0 +1,139 @@
+.desk {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #173047;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #dce5ec;
+}
+
+.header h1 {
+  margin: 0;
+  flex: 1;
+  font-size: clamp(1.15rem, 2.6vw, 1.6rem);
+}
+
+.header a {
+  color: #17658b;
+}
+
+.action,
+.menu summary {
+  cursor: pointer;
+  font: inherit;
+  padding: 7px 12px;
+  border: 1px solid #b5cbd9;
+  border-radius: 6px;
+  background: #fff;
+  color: #174f70;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu summary {
+  list-style: none;
+}
+
+.menu div {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: max-content;
+  padding: 6px;
+  border: 1px solid #dce5ec;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.menu a {
+  display: block;
+  padding: 8px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 31vw, 370px);
+  flex: 1;
+  min-height: 0;
+}
+
+.viewer {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.contents {
+  grid-column: 2;
+  overflow: auto;
+  padding: 18px;
+  border-left: 1px solid #dce5ec;
+  background: #f7f9fb;
+}
+
+.contents h2,
+.contents h3 {
+  margin: 0 0 8px;
+  font-size: .9rem;
+}
+
+.contents h3 {
+  margin-top: 14px;
+}
+
+.contents details {
+  padding: 8px 0;
+  border-bottom: 1px solid #dce5ec;
+}
+
+.contents summary {
+  cursor: pointer;
+  padding: 5px 0;
+  font-weight: 600;
+}
+
+.contents summary span {
+  float: right;
+}
+
+.contents button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  color: #174f70;
+}
+
+.contents button span:last-child {
+  flex-shrink: 0;
+}
+
+.contents button:hover,
+.contents button[aria-current="page"] {
+  background: #e4eef6;
+}
+
+@media (max-width: 700px) {
+  .header { padding: 12px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .workspace[data-open="true"] { grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); }
+  .contents { grid-column: 1; border-left: 0; }
+}

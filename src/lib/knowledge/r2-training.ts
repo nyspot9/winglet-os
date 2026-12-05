@@ -8,7 +8,7 @@ export async function trainingDocument(id: string) {
   const user = await getUser();
   if (!user || !knowledgeAllowed(user) || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   const sql = knowledgeDb();
-  const rows = await sql`SELECT d.title, t.object_key, t.toc FROM winglet_training_pdfs t
+  const rows = await sql`SELECT d.title, d.notion_url, t.object_key, t.toc FROM winglet_training_pdfs t
     JOIN winglet_knowledge_documents d ON d.notion_id=t.document_id
     WHERE d.notion_id::text=${id} AND d.archived_at IS NULL AND d.visibility='private'`;
   return rows[0] || null;
