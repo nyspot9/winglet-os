@@ -26,7 +26,7 @@ export default async function Page({ params, searchParams }: Props) {
       title={doc.title}
       chapters={doc.toc}
       initialPage={initialPage}
-      notionUrl={doc.notion_url ?? null}
+      notionUrl={typeof doc.notion_url === "string" && doc.notion_url.startsWith("https://") ? doc.notion_url : null}
     />
   );
 }

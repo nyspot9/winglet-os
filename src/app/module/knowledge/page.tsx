@@ -35,5 +35,15 @@ export default async function Page(){
     return [id, { id, toc: Array.isArray(row.toc) ? row.toc : [], pageCount: Number.isSafeInteger(count) && count > 0 ? count : null }];
   }));
  } catch {}
+ try {
+  const sql = knowledgeDb();
+  const jobs = await sql`SELECT document_id::text AS id,status,next_page,total_pages FROM public.winglet_training_pdf_index_jobs`;
+  for (const job of jobs) {
+    const pdf = pdfs[String(job.id)];
+    if (!pdf) continue;
+    pdf.indexJob = { status: String(job.status), nextPage: Number(job.next_page), totalPages: job.total_pages ? Number(job.total_pages) : null };
+    pdf.pageCount ??= pdf.indexJob.totalPages;
+  }
+ } catch {}
  return <Explorer docs={documents} pdfs={pdfs}/>;
 }

@@ -1,0 +1,26 @@
+.main {
+  max-width: 720px;
+  padding: 24px 20px;
+  margin: 0 auto;
+  color: #18293e;
+}
+.main a { color: #075784; }
+.main h1 { margin: 16px 0; font-size: 28px; }
+.card { display: grid; gap: 12px; padding: 20px; background: #fff; border: 1px solid #dce5eb; border-radius: 8px; }
+.card p, .card h2 { margin: 0; }
+.card p { line-height: 1.5; }
+.fields, .search { display: grid; gap: 8px; }
+.search { margin-top: 6px; border-bottom: 1px solid #dce5eb; padding-bottom: 14px; }
+.fields label, .search label { font-size: 13px; font-weight: 700; }
+.fields input, .fields select, .search input {
+  min-width: 0; width: 100%; min-height: 40px; padding: 5px 10px; box-sizing: border-box;
+  border: 1px solid #bfcfd9; border-radius: 6px; background: #fff; color: inherit; font: inherit;
+}
+.fields label:not(:first-child) { margin-top: 4px; }
+.search button, .more, .primary {
+  justify-self: start; border: 1px solid #bfcfd9; border-radius: 6px; padding: 8px 12px;
+  background: #fff; color: #174f70; cursor: pointer; font: inherit;
+}
+.fields .primary, .card a.primary { background: #146b9d; border-color: #146b9d; color: #fff; margin-top: 6px; text-decoration: none; }
+.fields .primary:disabled, .search button:disabled, .more:disabled { opacity: .55; cursor: default; }
+.error { color: #a52619; }
