@@ -27,10 +27,10 @@ export async function GET(request: Request) {
       Bucket: process.env.R2_BUCKET_NAME!,
       Prefix: prefix,
       ContinuationToken: cursor,
-      MaxKeys: 100,
+      MaxKeys: 250,
     }), { abortSignal: AbortSignal.timeout(12000) });
     const candidates = (objects.Contents ?? []).flatMap(file =>
-      file.Key && /\.pdf$/i.test(file.Key) ? [{ key: file.Key, size: file.Size ?? 0 }] : [],
+      file.Key && /\.pdf$/i.test(file.Key) ? [{ key: file.Key, modifiedAt: file.LastModified?.toISOString() ?? null }] : [],
     );
     const sql = knowledgeDb();
     const used = candidates.length ? await sql`SELECT object_key FROM public.winglet_training_pdfs
