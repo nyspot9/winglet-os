@@ -4,17 +4,15 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import styles from "./register.module.css";
 
-type StoredFile = { key: string; size: number };
+type StoredFile = { key: string; size: number; modifiedAt: string | null };
 type Registered = { id: string; url: string; queued: boolean };
 
 const endpoint = "/api/training/register";
 const bucket = "https://dash.cloudflare.com/?to=/:account/r2/overview";
 
 export default function PdfRegistration({ categories, initialCategory }: { categories: string[]; initialCategory: string }) {
-  const [prefix, setPrefix] = useState("");
-  const [search, setSearch] = useState({ prefix: "", refresh: 0 });
+  const [refresh, setRefresh] = useState(0);
   const [files, setFiles] = useState<StoredFile[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
   const [key, setKey] = useState("");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(initialCategory);
@@ -24,42 +22,45 @@ export default function PdfRegistration({ categories, initialCategory }: { categ
   const [submitError, setSubmitError] = useState("");
   const [done, setDone] = useState<Registered | null>(null);
 
-  async function load(prefix: string, next?: string, signal?: AbortSignal) {
-    setLoading(true);
-    setListError("");
-    try {
-      const params = new URLSearchParams({ prefix });
-      if (next) params.set("cursor", next);
-      const result = await fetch(endpoint + "?" + params, { cache: "no-store", signal });
-      const data = await result.json();
-      if (!result.ok) throw new Error(data.error || "파일 목록을 불러오지 못했습니다.");
-      if (signal?.aborted) return;
-      setFiles(previous => next ? [...previous, ...data.files] : data.files);
-      setCursor(data.cursor);
-    } catch (error) {
-      if (!signal?.aborted) setListError(error instanceof Error ? error.message : "파일 목록을 불러오지 못했습니다.");
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
-  }
-
   useEffect(() => {
     const controller = new AbortController();
-    void load(search.prefix, undefined, controller.signal);
+    const { signal } = controller;
+
+    async function loadFiles() {
+      setLoading(true);
+      setListError("");
+      const collected = new Map<string, StoredFile>();
+      let cursor: string | null = null;
+      try {
+        do {
+          const params = new URLSearchParams();
+          if (cursor) params.set("cursor", cursor);
+          const result = await fetch(endpoint + "?" + params, { cache: "no-store", signal });
+          const data = await result.json();
+          if (!result.ok) throw new Error(data.error || "파일 목록을 불러오지 못했습니다.");
+          for (const file of data.files as StoredFile[]) collected.set(file.key, file);
+          cursor = data.cursor;
+        } while (cursor && !signal.aborted);
+        if (signal.aborted) return;
+
+        setFiles([...collected.values()].sort((first, second) =>
+          (second.modifiedAt ?? "").localeCompare(first.modifiedAt ?? "") || first.key.localeCompare(second.key),
+        ));
+        setKey(current => collected.has(current) ? current : "");
+      } catch (error) {
+        if (!signal.aborted) setListError(error instanceof Error ? error.message : "파일 목록을 불러오지 못했습니다.");
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }
+
+    void loadFiles();
     return () => controller.abort();
-  }, [search]);
+  }, [refresh]);
 
   function selectFile(next: string) {
     setKey(next);
     setTitle(next.split("/").at(-1)?.replace(/\.pdf$/i, "").slice(0, 180) ?? "");
-  }
-
-  function findFiles(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFiles([]);
-    setCursor(null);
-    selectFile("");
-    setSearch(previous => ({ prefix: prefix.trim(), refresh: previous.refresh + 1 }));
   }
 
   async function register(event: FormEvent<HTMLFormElement>) {
@@ -94,20 +95,21 @@ export default function PdfRegistration({ categories, initialCategory }: { categ
   return (
     <section className={styles.card}>
       <p>비공개 저장소에 올린 PDF를 선택하고 지식 자료에 등록하세요.</p>
-      <a href={bucket} target="_blank" rel="noreferrer">Cloudflare에서 PDF 올리기 ↗</a>
-      <form className={styles.search} onSubmit={findFiles}>
-        <label htmlFor="pdf-prefix">폴더 또는 파일 경로 앞부분</label>
-        <input id="pdf-prefix" value={prefix} onChange={event => setPrefix(event.target.value)} placeholder="예: A321_Recurrent_Training/" maxLength={1024} />
-        <button type="submit" disabled={loading || saving}>파일 목록 새로고침</button>
-      </form>
+      <div className={styles.fileActions}>
+        <a href={bucket} target="_blank" rel="noreferrer">Cloudflare에서 PDF 올리기 ↗</a>
+        <button type="button" disabled={loading || saving} onClick={() => setRefresh(value => value + 1)}>목록 새로고침</button>
+      </div>
       {listError && <p role="alert" className={styles.error}>{listError}</p>}
       <form className={styles.fields} onSubmit={register}>
         <label htmlFor="pdf-key">저장소 PDF</label>
         <select id="pdf-key" required value={key} disabled={loading || saving} onChange={event => selectFile(event.target.value)}>
-          <option value="">{loading ? "파일 목록 불러오는 중…" : files.length ? "PDF 선택" : "이 목록에 미등록 PDF가 없습니다"}</option>
-          {files.map(file => <option key={file.key} value={file.key}>{file.key} · {(file.size / 1024 / 1024).toFixed(1)} MB</option>)}
+          <option value="">{loading ? "파일 목록 불러오는 중…" : listError ? "목록을 불러오지 못했습니다" : files.length ? "PDF 선택" : "미등록 PDF가 없습니다"}</option>
+          {files.map(file => {
+            const name = file.key.split("/").at(-1) ?? file.key;
+            const folder = file.key.slice(0, file.key.length - name.length).replace(/\/$/, "");
+            return <option key={file.key} value={file.key}>{name}{folder ? " · " + folder : ""}</option>;
+          })}
         </select>
-        {cursor && <button className={styles.more} type="button" disabled={loading || saving} onClick={() => void load(search.prefix, cursor)}>파일 더 보기</button>}
         <label htmlFor="pdf-title">문서 제목</label>
         <input id="pdf-title" required value={title} maxLength={180} onChange={event => setTitle(event.target.value)} />
         <label htmlFor="pdf-category">카테고리</label>
