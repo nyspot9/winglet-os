@@ -1,6 +1,8 @@
 "use client";
 import {useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import CategoryDialog, { type CategoryAction } from "./category-dialog";
 import {KnowledgeReader} from "./knowledge-reader";
 import type {KnowledgeBlock} from "@/lib/knowledge/blocks";
 import s from "./knowledge.module.css";
@@ -15,6 +17,9 @@ function notionId(url:string) {
  return match?.[1].replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,"$1-$2-$3-$4-$5") || "";
 }
 export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string,TrainingPdf>}) {
+ const router=useRouter();
+ const [categoryAction,setCategoryAction]=useState<CategoryAction|null>(null);
+ const [categoryNotice,setCategoryNotice]=useState("");
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState("All");
  const [selected,setSelected]=useState<string|null>(null);
@@ -58,6 +63,19 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
  const pdf=active ? pdfs[notionId(active.url)] ?? pdfs[active.id] : undefined;
  const training=active && (pdf || /전환교육.*R2/i.test(active.category));
  const currentArticle=articleUrl===active?.url ? article : null;
+ const activeId=active ? notionId(active.url)||active.id : "";
+ const moveCategory=active && /^[0-9a-f-]{36}$/i.test(activeId)
+  ? () => setCategoryAction({action:"move",id:activeId,title:active.title,from:active.category,url:active.url}) : undefined;
+ function categorySaved(target:string,count:number){
+  if(!categoryAction) return;
+  setSelected(categoryAction.action==="move"?categoryAction.url:null);
+  setCategory(target);
+  setQuery("");
+  setIndexDocs([]);
+  setCategoryNotice(categoryAction.action==="move" ? target+"로 옮겼습니다." : `${count}개 문서를 ${target}로 옮겼습니다.`);
+  setCategoryAction(null);
+  router.refresh();
+ }
  useEffect(()=>{
   imageRefreshUsed.current=null;
   setRefresh(0);
@@ -102,9 +120,12 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
       <option value="All">전체 자료</option>
       {categories.map(c=><option key={c}>{c}</option>)}
      </select>
+     {category!=="All"&&<button className={s.removeCategory} type="button"
+      onClick={()=>setCategoryAction({action:"remove",from:category})}>카테고리 삭제</button>}
      <input type="search" aria-label="문서 검색" placeholder="제목이나 본문 검색" value={query}
        onChange={e=>{setQuery(e.target.value);setSelected(null)}}/>
     </div>
+    {categoryNotice&&<p className={s.categoryNotice} role="status">{categoryNotice}</p>}
     <h2>문서 <span>{matches.length}</span></h2>
     <div className={s.scroll}>
      {matches.map(d=><button key={d.id} type="button" aria-current={active?.url===d.url?true:undefined}
@@ -120,12 +141,13 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
    {active&&(training?
     <TrainingPanel key={active.url} title={active.title} notionUrl={active.url.startsWith("/module/knowledge/pdf/") ? null : active.url}
      pdf={pdf} article={currentArticle} loading={loading||!currentArticle}
-     onRefresh={reload} onReadingChange={setReading}/>
+     onRefresh={reload} onReadingChange={setReading} onMoveCategory={moveCategory}/>
    :<article className={s.article} aria-label="선택한 문서">
     <h2>{active.title}</h2>
     <div className={s.documentActions}>
      <a href={active.url} target="_blank" rel="noreferrer">Notion에서 열기 ↗</a>
      <button type="button" onClick={reload} disabled={loading}>새로고침</button>
+     {moveCategory&&<button type="button" onClick={moveCategory}>카테고리 변경</button>}
     </div>
     {loading||!currentArticle?<p role="status">문서를 불러오는 중…</p>:
      currentArticle.blocks?.length?<KnowledgeReader key={active.url+"-"+refresh} blocks={currentArticle.blocks}
@@ -135,5 +157,7 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
     {currentArticle?.source==="cached"&&<p>Notion 연결이 일시적으로 불가하여 저장된 텍스트를 표시하고 있습니다.</p>}
    </article>)}
   </div>
+  {categoryAction&&<CategoryDialog item={categoryAction} categories={categories}
+   onCancel={()=>setCategoryAction(null)} onSaved={categorySaved}/>}
  </main>;
 }
