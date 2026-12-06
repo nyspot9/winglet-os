@@ -24,6 +24,7 @@ type Props = {
   loading: boolean;
   onRefresh: () => void;
   onReadingChange: (reading: boolean) => void;
+  onMoveCategory?: () => void;
 };
 
 function blockText(blocks: KnowledgeBlock[]): string[] {
@@ -58,7 +59,7 @@ function readIndex(article: Article | null) {
   return { topics: [...topics.values()], source, count };
 }
 
-export default function TrainingPanel({ title, notionUrl, pdf, article, loading, onRefresh, onReadingChange }: Props) {
+export default function TrainingPanel({ title, notionUrl, pdf, article, loading, onRefresh, onReadingChange, onMoveCategory }: Props) {
   const { topics, source, count } = useMemo(() => readIndex(article), [article]);
   const [page, setPage] = useState(1);
   const [mounted, setMounted] = useState(false);
@@ -111,6 +112,7 @@ export default function TrainingPanel({ title, notionUrl, pdf, article, loading,
             {notionUrl && <a href={notionUrl} target="_blank" rel="noreferrer">Notion에서 열기 ↗</a>}
             {notionUrl && <button type="button" onClick={onRefresh} disabled={loading}>문서 새로고침</button>}
             {pdf && <a href={"/module/knowledge/pdf/" + pdf.id}>AI 본문 색인</a>}
+            {onMoveCategory && <button type="button" onClick={onMoveCategory}>카테고리 변경</button>}
             {source && <small>{source}</small>}
           </div>
         </details>

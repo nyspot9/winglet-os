@@ -168,3 +168,29 @@ button.pageChip:hover, button.pageChip[aria-current="page"] { border-color: #146
 
 .top .addPdf { padding: 7px 10px; border-radius: 6px; background: #146b9d; color: #fff; font-weight: 700; white-space: nowrap; }
 @media (max-width: 480px) { .top { gap: 10px; } }
+
+.removeCategory {
+  justify-self: end; border: 0; background: none; color: #75433d; font: inherit; font-size: 12px; cursor: pointer;
+}
+.categoryNotice { margin: 4px 8px 12px; color: #174f70; font-size: 12px; }
+.categoryDialog {
+  width: min(440px, calc(100% - 28px)); padding: 20px; border: 1px solid #dce5eb;
+  border-radius: 10px; background: #fff; color: #18293e;
+}
+.categoryDialog::backdrop { background: rgb(20 36 51 / 45%); }
+.categoryDialog form { display: grid; gap: 12px; }
+.categoryDialog h2, .categoryDialog p { margin: 0; }
+.categoryDialog h2 { font-size: 20px; }
+.categoryDialog p { font-size: 14px; line-height: 1.5; }
+.categoryDialog label { font-size: 13px; font-weight: 700; }
+.categoryDialog input {
+  min-width: 0; min-height: 40px; padding: 7px 9px; border-radius: 6px; border: 1px solid #bfcfd9;
+  color: inherit; background: #fff; font: inherit;
+}
+.categoryDialogActions { display: flex; justify-content: flex-end; gap: 8px; }
+.categoryDialogActions button:not(.primary) {
+  padding: 7px 11px; border: 1px solid #bfcfd9; border-radius: 6px; background: #fff;
+  color: #174f70; font: inherit; font-size: 13px; cursor: pointer;
+}
+.categoryDialogActions button:disabled { opacity: .5; cursor: default; }
+.categoryError { color: #a52619; }
