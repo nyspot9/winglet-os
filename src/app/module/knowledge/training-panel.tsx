@@ -7,13 +7,18 @@ import s from "./knowledge.module.css";
 
 import ChapterContents, { type Chapter } from "./chapter-contents";
 
-export type TrainingPdf = { id: string; toc: Chapter[]; pageCount: number | null };
+export type TrainingPdf = {
+  id: string;
+  toc: Chapter[];
+  pageCount: number | null;
+  indexJob?: { status: string; nextPage: number; totalPages: number | null };
+};
 
 type Article = { blocks?: KnowledgeBlock[]; text?: string | null; error?: string; message?: string };
 type Topic = { title: string; pages: number[] };
 type Props = {
   title: string;
-  notionUrl: string;
+  notionUrl: string | null;
   pdf?: TrainingPdf;
   article: Article | null;
   loading: boolean;
@@ -85,6 +90,12 @@ export default function TrainingPanel({ title, notionUrl, pdf, article, loading,
   const chapters = pdf?.toc ?? [];
   const hasIndex = topics.length > 0 || chapters.length > 0;
 
+  const status = pdf?.indexJob;
+  const indexStatus = status?.status === "complete" ? "본문 색인 완료"
+    : status?.status === "error" ? "본문 색인 중단"
+    : status?.status === "running" ? "본문 색인 진행 중"
+    : status?.status === "pending" ? "본문 색인 대기 중" : "본문 색인 시작 가능";
+
   return (
     <article className={s.training} data-reading={reading} aria-label="선택한 교육 문서">
       <header className={s.documentHeader}>
@@ -97,8 +108,9 @@ export default function TrainingPanel({ title, notionUrl, pdf, article, loading,
         <details className={s.options}>
           <summary aria-label="문서 옵션">⋯</summary>
           <div>
-            <a href={notionUrl} target="_blank" rel="noreferrer">Notion에서 열기 ↗</a>
-            <button type="button" onClick={onRefresh} disabled={loading}>문서 새로고침</button>
+            {notionUrl && <a href={notionUrl} target="_blank" rel="noreferrer">Notion에서 열기 ↗</a>}
+            {notionUrl && <button type="button" onClick={onRefresh} disabled={loading}>문서 새로고침</button>}
+            {pdf && <a href={"/module/knowledge/pdf/" + pdf.id}>AI 본문 색인</a>}
             {source && <small>{source}</small>}
           </div>
         </details>
@@ -125,7 +137,8 @@ export default function TrainingPanel({ title, notionUrl, pdf, article, loading,
               <div className={s.pageChips}>{topic.pages.map(pageChip)}</div>
             </div>)}
           </div>
-          {!hasIndex && <p role="status">{loading ? "목차 불러오는 중…" : article?.error || article?.message || "표시할 목차가 없습니다."}</p>}
+          {!notionUrl && pdf && <p role="status">{indexStatus}{status?.totalPages && status.status !== "complete" ? " · " + (status.nextPage - 1) + " / " + status.totalPages + "쪽" : ""}</p>}
+          {!hasIndex && <p role="status">{loading ? "목차 불러오는 중…" : article?.error || article?.message || "등록된 목차가 없습니다."}</p>}
         </aside>
       </div>
     </article>

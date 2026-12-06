@@ -66,6 +66,7 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
  useEffect(()=>{
   if(!active){setArticle(null);setLoading(false);return;}
   setArticleUrl(active.url);
+  if(active.url.startsWith("/module/knowledge/pdf/")){setArticle({});setLoading(false);return;}
   const id=notionId(active.url);
   if(!id){setArticle({message:"문서 ID를 확인할 수 없습니다."});setLoading(false);return;}
   const controller=new AbortController();
@@ -90,6 +91,7 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
   <header className={s.top} inert={reading}>
    <Link href="/" className={s.brand}>WINGLET <small>/ OS</small></Link>
    <h1>항공 지식</h1>
+   <Link className={s.addPdf} href={category==="All" ? "/module/knowledge/add-pdf" : "/module/knowledge/add-pdf?category="+encodeURIComponent(category)}>+ PDF 추가</Link>
    <Link href="/">홈</Link>
   </header>
   <div className={s.columns}>
@@ -116,7 +118,7 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
     </div>
    </section>
    {active&&(training?
-    <TrainingPanel key={active.url} title={active.title} notionUrl={active.url}
+    <TrainingPanel key={active.url} title={active.title} notionUrl={active.url.startsWith("/module/knowledge/pdf/") ? null : active.url}
      pdf={pdf} article={currentArticle} loading={loading||!currentArticle}
      onRefresh={reload} onReadingChange={setReading}/>
    :<article className={s.article} aria-label="선택한 문서">

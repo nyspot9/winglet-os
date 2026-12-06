@@ -165,3 +165,6 @@ button.pageChip:hover, button.pageChip[aria-current="page"] { border-color: #146
     grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
   }
 }
+
+.top .addPdf { padding: 7px 10px; border-radius: 6px; background: #146b9d; color: #fff; font-weight: 700; white-space: nowrap; }
+@media (max-width: 480px) { .top { gap: 10px; } }
