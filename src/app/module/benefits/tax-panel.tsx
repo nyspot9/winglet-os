@@ -46,7 +46,7 @@ export default function TaxPanel({records,replace}:{records:Benefit[];replace:(n
   return <section style={panel}>
     <h2>Tax &amp; Deduction</h2>
     <p>귀속연도별 절세 항목과 증빙 관리. 공제 대상액·적용률은 해당 연도 공식 자료를 확인한 후 입력하세요.</p>
-    <label>귀속연도 <input style={{...field,maxWidth:160}} type="number" min={2000} max={2100} value={year} onChange={e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=2000&&v<=2100){setYear(v);setSelected("");}}}/></label>
+    <label>귀속연도 <select style={{...field,maxWidth:160}} value={year} onChange={e=>{setYear(Number(e.target.value));setSelected("");}}>{Array.from({length:101},(_,i)=>2100-i).map(y=><option key={y} value={y}>{y}년</option>)}</select></label>
     <div style={{...grid,marginTop:16}}>
       <div style={panel}>확인된 항목 예상 절세액<h2>{money(estimate)}</h2></div>
       <div style={panel}>기록한 실제 절세액<h2>{money(actual)}</h2></div>
@@ -75,7 +75,8 @@ export default function TaxPanel({records,replace}:{records:Benefit[];replace:(n
       <label>공식 출처<input style={field} value={current.source} onChange={e=>edit({source:e.target.value})}/></label>
       {/^https:\/\//.test(current.source)&&<a href={current.source} target="_blank" rel="noreferrer">출처 열기</a>}
       <h3>증빙 체크리스트</h3>
-      {current.checklist.map((c,i)=><label key={i} style={{display:"flex",gap:8,marginBottom:6}}><input type="checkbox" checked={c.done} onChange={e=>edit({checklist:current.checklist.map((v,j)=>j===i?{...v,done:e.target.checked}:v)})}/>{c.label}</label>)}
+      {current.checklist.map((c,i)=><div key={i} style={{display:"flex",gap:8,marginBottom:6,alignItems:"center"}}><input type="checkbox" aria-label={c.label||"완료"} checked={c.done} onChange={e=>edit({checklist:current.checklist.map((v,j)=>j===i?{...v,done:e.target.checked}:v)})}/><input aria-label="증빙 항목" style={field} value={c.label} onChange={e=>edit({checklist:current.checklist.map((v,j)=>j===i?{...v,label:e.target.value}:v)})}/><button aria-label="증빙 항목 삭제" onClick={()=>edit({checklist:current.checklist.filter((_,j)=>j!==i)})}>×</button></div>)}
+      <button disabled={current.checklist.length>=40} onClick={()=>edit({checklist:[...current.checklist,{label:"새 증빙",done:false}]})}>+ 증빙 항목</button>
       <button onClick={()=>{if(confirm("이 절세 항목을 삭제할까요? 저장 시 반영됩니다.")){replace(records.filter(r=>r.id!==selected));setSelected("");}}}>항목 삭제</button>
     </section>}
     <p><small>주민번호·계좌번호·급여명세서 원본·의료정보는 기록하지 마세요. 변경사항은 상단 저장 버튼으로 저장합니다.</small></p>
