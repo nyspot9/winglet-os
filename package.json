@@ -7,12 +7,13 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "prebuild": "npm run ensure:benefits-home && node scripts/prepare-pdf-assets.mjs && npm run test:pdf-server && npm run test:benefits-tax && npm run test:career",
+    "prebuild": "npm run ensure:benefits-home && node scripts/prepare-pdf-assets.mjs && npm run test:pdf-server && npm run test:benefits-tax && npm run test:career && npm run test:company",
     "predev": "npm run ensure:benefits-home && node scripts/prepare-pdf-assets.mjs",
     "test:pdf-server": "node scripts/test-server-pdf-parser.mjs",
     "test:benefits-tax": "node scripts/test-benefits-tax.mjs",
     "ensure:benefits-home": "node scripts/ensure-benefits-home.mjs",
-    "test:career": "node scripts/test-career.mjs"
+    "test:career": "node scripts/test-career.mjs",
+    "test:company": "node scripts/test-company.mjs"
   },
   "dependencies": {
     "next": "^16.0.0",
