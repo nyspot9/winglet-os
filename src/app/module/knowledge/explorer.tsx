@@ -109,6 +109,7 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
   <header className={s.top} inert={reading}>
    <Link href="/" className={s.brand}>WINGLET <small>/ OS</small></Link>
    <h1>항공 지식</h1>
+   <Link className={s.addPdf} href="/module/question-bank">문제은행</Link>
    <Link className={s.addPdf} href={category==="All" ? "/module/knowledge/add-pdf" : "/module/knowledge/add-pdf?category="+encodeURIComponent(category)}>+ PDF 추가</Link>
    <Link href="/">홈</Link>
   </header>
