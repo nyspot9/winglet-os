@@ -34,8 +34,19 @@ function addCareer(source) {
 }
 assert(addCareer(patched).includes(careerEntry));
 assert.equal(addCareer(addCareer(patched)),addCareer(patched));
+const companyEntry = '  ["07","COMPANY PORTAL","Company Portal","HANWAY · CrewLink · iFlight","company","회사 업무 · 통합 바로가기"],';
+function addCompany(source) {
+  const existing = source.match(/\["07","COMPANY PORTAL","Company Portal",[^\n]*"company",[^\n]*\],/g) ?? [];
+  if(existing.length===1)return source;
+  if(existing.length>1 || /"company"\s*,/.test(source))throw Error("Conflicting company navigation entry.");
+  const anchor=/^([ \t]*\["06","CAREER MOBILITY","Career Mobility",[^\n]*\],)[ \t]*$/m;
+  if(!anchor.test(source))throw Error("Expected sixth home menu is missing.");
+  return source.replace(anchor,"$1\n"+companyEntry);
+}
+assert(addCompany(addCareer(patched)).includes(companyEntry));
+assert.equal(addCompany(addCompany(addCareer(patched))),addCompany(addCareer(patched)));
 const path = new URL("../src/app/page.tsx", import.meta.url);
 const old = readFileSync(path,"utf8");
-const next = addCareer(addBenefits(old));
+const next = addCompany(addCareer(addBenefits(old)));
 if (next !== old) writeFileSync(path,next,"utf8");
-console.log("Home navigation: 05 Pilot Benefits and 06 Career Mobility verified");
+console.log("Home navigation: 05 Pilot Benefits, 06 Career Mobility and 07 Company Portal verified");
