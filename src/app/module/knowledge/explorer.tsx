@@ -6,6 +6,7 @@ import CategoryDialog, { type CategoryAction } from "./category-dialog";
 import {KnowledgeReader} from "./knowledge-reader";
 import type {KnowledgeBlock} from "@/lib/knowledge/blocks";
 import s from "./knowledge.module.css";
+import q from "./questions/questions.module.css";
 import TrainingPanel, { type TrainingPdf } from "./training-panel";
 
 type Document = {id:string;title:string;category:string;url:string;snippet?:string};
@@ -112,6 +113,7 @@ export default function Explorer({docs,pdfs}:{docs:Document[];pdfs:Record<string
    <Link className={s.addPdf} href={category==="All" ? "/module/knowledge/add-pdf" : "/module/knowledge/add-pdf?category="+encodeURIComponent(category)}>+ PDF 추가</Link>
    <Link href="/">홈</Link>
   </header>
+  <nav className={q.tabs} aria-label="항공 지식 메뉴" inert={reading}><Link href="/module/knowledge" aria-current="page">Documents</Link><Link href="/module/knowledge/questions">Questions</Link></nav>
   <div className={s.columns}>
    <section className={s.titles} aria-label="문서 목록" inert={reading}>
     <div className={s.filters}>
