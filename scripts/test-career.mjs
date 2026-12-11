@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import ts from "typescript";
+const {outputText}=ts.transpileModule(readFileSync(new URL("../src/lib/career/model.ts",import.meta.url),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}});
+const {defaultCareer,blankCandidate,validCareer,eligibility,annualSavings,projection,airlines}=await import("data:text/javascript;base64,"+Buffer.from(outputText).toString("base64"));
+const d=defaultCareer(),c=blankCandidate("Example");
+assert(validCareer(d));assert.equal(airlines.length,15);assert.equal(eligibility(d.profile,c).months,null);
+c.requirements={jet:1500,fbw:1000};d.profile.hours.jet=1000;d.profile.hours.fbw=700;d.profile.monthly.jet=50;d.profile.monthly.fbw=60;
+assert.equal(eligibility(d.profile,c).months,10);assert.equal(eligibility(d.profile,c).gaps.length,2);
+d.profile.hours.jet=null;assert.equal(eligibility(d.profile,c).months,null);
+d.profile.hours.jet=1500;d.profile.hours.fbw=1000;assert.equal(eligibility(d.profile,c).months,0);
+assert.equal(annualSavings(d.baseline),null);const money={netIncome:100,housing:10,benefits:5,living:30,education:5,other:10,switchCost:20};assert.equal(annualSavings(money),70);assert.equal(projection(money,10),680);
+assert(!validCareer({...d,candidates:[c,c]}));assert(!validCareer({...d,baseline:{...money,living:-1}}));assert(validCareer({...d,candidates:[c],baseline:money}));
+console.log("Career model checks passed");
