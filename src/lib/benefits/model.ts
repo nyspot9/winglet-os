@@ -12,6 +12,7 @@ export type Benefit = {
   terms: string; source: string; checklist: { label: string; done: boolean }[];
   milestones: { date: string; label: string }[];
   tax?: TaxDetail;
+  savings?: Record<string, number>;
 };
 const str = (x: unknown, max = 200) => typeof x === "string" && x.length <= max;
 const num = (x: unknown, max = 1e10) => typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= max;
@@ -26,7 +27,8 @@ export function validBenefits(x: unknown): x is Benefit[] {
       r.checklist.every(c => obj(c) && str(c.label,300) && typeof c.done === "boolean") &&
       Array.isArray(r.milestones) && r.milestones.length <= 40 &&
       r.milestones.every(m => obj(m) && date(m.date) && str(m.label,300)) &&
-      (r.tax === undefined || validTax(r.tax)));
+      (r.tax === undefined || validTax(r.tax)) &&
+      (r.savings === undefined || (obj(r.savings) && Object.entries(r.savings).every(([y,v]) => /^\d{4}$/.test(y) && Number(y)>=2000 && Number(y)<=2100 && num(v)))));
 }
 export function blankBenefit(id: string): Benefit {
   return { id, name:"새 복지 항목", category:"Protection", status:"검토 중", start:"", retirement:"",
