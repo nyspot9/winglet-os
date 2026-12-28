@@ -11,6 +11,10 @@
     {
       "path": "/api/training/index-jobs",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/flights/sync-cron",
+      "schedule": "0 21 * * *"
     }
   ]
 }
